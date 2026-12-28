@@ -273,18 +273,16 @@ impl RusshSession {
             .user
             .clone()
             .unwrap_or_else(|| self.username.clone());
-        let conf = client::Config {
-            // The per-command timeout must NOT become russh's
-            // `inactivity_timeout`: that would garbage-collect an
-            // idle-but-healthy transport a few seconds after every command,
-            // permanently degrading the host. Keep the transport open
-            // indefinitely and detect liveness with protocol keepalives
-            // instead (the user-visible `ServerAliveInterval` semantics).
-            inactivity_timeout: None,
-            keepalive_interval: Some(Duration::from_secs(10)),
-            preferred: Preferred::default(),
-            ..Default::default()
-        };
+        let mut conf = client::Config::default();
+        // The per-command timeout must NOT become russh's
+        // `inactivity_timeout`: that would garbage-collect an
+        // idle-but-healthy transport a few seconds after every command,
+        // permanently degrading the host. Keep the transport open
+        // indefinitely and detect liveness with protocol keepalives
+        // instead (the user-visible `ServerAliveInterval` semantics).
+        conf.inactivity_timeout = None;
+        conf.keepalive_interval = Some(Duration::from_secs(10));
+        conf.preferred = Preferred::default();
         let conf = Arc::new(conf);
         // known_hosts is deliberately re-read on every connect — accept-new
         // may have appended entries since the previous attempt — but the
