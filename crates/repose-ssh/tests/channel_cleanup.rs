@@ -142,11 +142,10 @@ async fn start_fake_server() -> (u16, ChannelLog) {
     let handler_log = log.clone();
 
     tokio::spawn(async move {
-        let config = Arc::new(Config {
-            keys: vec![test_key(1)],
-            inactivity_timeout: None,
-            ..Config::default()
-        });
+        let mut config = Config::default();
+        config.keys = vec![test_key(1)];
+        config.inactivity_timeout = None;
+        let config = Arc::new(config);
         let Ok((stream, _)) = listener.accept().await else {
             return;
         };
